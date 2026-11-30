@@ -15,9 +15,11 @@ from app.modules.parent.cases.case.controller import (
     get_all_cases_controller,
     get_case_by_id_controller,
     list_charities_controller,
+    list_grade_students_controller,
     list_grades_controller,
     list_offense_sub_categories_controller,
     list_offenses_controller,
+    list_school_students_controller,
     list_schools_controller,
     update_case_stage1_controller,
     update_case_stage5_controller,
@@ -56,6 +58,29 @@ async def list_grades(
     schoolId: Annotated[str, Query(description="School UUID to list grades for")],
 ):
     return await list_grades_controller(current_user, query, school_id=schoolId)
+
+
+@parentCaseLookupsRouter.get("/school-students", status_code=HTTP_200_OK)
+async def list_school_students(
+    current_user: CurrentUser,
+    query: Annotated[ListQuery, Depends(list_query)],
+    schoolId: Annotated[str, Query(description="School UUID to list students for")],
+):
+    return await list_school_students_controller(
+        current_user, query, school_id=schoolId
+    )
+
+
+@parentCaseLookupsRouter.get("/grade-students", status_code=HTTP_200_OK)
+async def list_grade_students(
+    current_user: CurrentUser,
+    query: Annotated[ListQuery, Depends(list_query)],
+    schoolId: Annotated[str, Query(description="School UUID")],
+    gradeId: Annotated[str, Query(description="Grade UUID within that school")],
+):
+    return await list_grade_students_controller(
+        current_user, query, school_id=schoolId, grade_id=gradeId
+    )
 
 
 @parentCaseLookupsRouter.get("/offenses", status_code=HTTP_200_OK)

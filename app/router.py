@@ -5,6 +5,7 @@ from app.modules.parent.cases.evidence.route import parentEvidenceRouter
 from app.modules.parent.cases.suspect.route import parentSuspectsRouter
 from app.modules.parent.cases.witness.route import parentWitnessesRouter
 from app.modules.parent.child.route import parentChildrenRouter, parentSchoolLookupRouter
+from app.modules.parent.dashboard.route import parentDashboardRouter
 from app.modules.student.auth.routes import studentAuthRouter
 from app.modules.student.cases.above_8.case.route import (
     studentCaseLookupsRouter,
@@ -21,6 +22,7 @@ mainRouter = APIRouter()
 mainRouter.include_router(locationRouter)
 mainRouter.include_router( parentAuthRouter, prefix="/parent/auth" , tags=["Parent Auth"])
 mainRouter.include_router( studentAuthRouter, prefix="/student/auth" , tags=["Student Auth"])
+mainRouter.include_router( parentDashboardRouter, prefix="/parent/dashboard" , tags=["Parent Dashboard"])
 mainRouter.include_router( parentCaseLookupsRouter, prefix="/parent" , tags=["Parent Case Lookups"])
 mainRouter.include_router( parentCasesRouter, prefix="/parent/cases" , tags=["Parent Cases"])
 mainRouter.include_router( parentSuspectsRouter, prefix="/parent/cases/{case_id}/suspects" , tags=["Parent Case Suspects"])

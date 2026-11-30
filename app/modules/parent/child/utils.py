@@ -70,10 +70,10 @@ def public_school(school: Any, *, include_grades: bool = False) -> dict | None:
     return data
 
 
-def public_child(student: Any) -> dict:
+def public_child(student: Any, *, include_cases: bool = False) -> dict:
     data = student.model_dump(
         exclude=SENSITIVE_STUDENT_FIELDS
-        | {"school", "grade", "parent", *LOCATION_RELATION_KEYS}
+        | {"school", "grade", "parent", "victimCases", *LOCATION_RELATION_KEYS}
     )
     for key in LOCATION_RELATION_KEYS:
         data[key] = serialize_location_relation(getattr(student, key, None))
@@ -83,6 +83,10 @@ def public_child(student: Any) -> dict:
         if student.grade
         else None
     )
+    if include_cases:
+        data["cases"] = [
+            case.model_dump() for case in (getattr(student, "victimCases", None) or [])
+        ]
     return data
 
 

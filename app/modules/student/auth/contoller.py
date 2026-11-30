@@ -1,6 +1,7 @@
 import asyncio
 from datetime import datetime, time, timedelta, timezone
 
+from app.common.general_schema import TokenPayload
 from app.common.response import success_response
 from app.common.student_public_id import generate_student_public_id
 from app.core.config import settings
@@ -8,6 +9,7 @@ from app.core.database import prisma
 from app.core.exceptions import APIException
 from app.core.security import create_access_token, hash_password, verify_password
 from app.modules.student.auth.schema import (
+    StudentChangePasswordModel,
     StudentForgotPasswordModel,
     StudentLoginModel,
     StudentRegisterModel,
@@ -141,3 +143,24 @@ async def student_reset_password_controller(payload: StudentResetPasswordModel):
     )
 
     return success_response(message="Password reset successful. You can now log in.")
+
+
+async def student_change_password_controller(
+    payload: StudentChangePasswordModel, current_user: TokenPayload
+):
+    if current_user.role != "student":
+        raise APIException(status_code=403, message="Only students can change password here")
+
+    student = await prisma.student.find_unique(where={"id": current_user.id})
+    if not student:
+        raise APIException(status_code=404, message="Student not found")
+
+    await prisma.student.update(
+        where={"id": student.id},
+        data={
+            "passwordHash": hash_password(payload.newPassword),
+            "resetPasswordTokenHash": None,
+            "resetPasswordTokenExpiresAt": None,
+        },
+    )
+    return success_response(message="Password changed successfully")
