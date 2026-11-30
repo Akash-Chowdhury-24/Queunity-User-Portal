@@ -29,6 +29,33 @@ CHILD_INCLUDE = {
     "grade": True,
     **LOCATION_INCLUDE,
 }
+CHILD_DETAIL_INCLUDE = {
+    **CHILD_INCLUDE,
+    "victimCases": {
+        "order_by": {"createdAt": "desc"},
+        "include": {
+            "grade": True,
+            "offense": True,
+            "offenseSubCategory": True,
+            "charity": True,
+            "suspects": {
+                "include": {
+                    "country": True,
+                    "state": True,
+                    "city": True,
+                }
+            },
+            "witnesses": {
+                "include": {
+                    "country": True,
+                    "state": True,
+                    "city": True,
+                }
+            },
+            "evidence": True,
+        },
+    },
+}
 PUBLIC_ID_ATTEMPTS = 5
 
 
@@ -64,10 +91,12 @@ async def _get_grade_for_school(grade_id: str, school_id: str):
     return grade
 
 
-async def _get_child_or_404(child_id: str, parent_id: str):
+async def _get_child_or_404(
+    child_id: str, parent_id: str, *, include: dict | None = None
+):
     child = await prisma.student.find_first(
         where={"id": child_id, "parentId": parent_id},
-        include=CHILD_INCLUDE,
+        include=include or CHILD_INCLUDE,
     )
     if not child:
         raise APIException(status_code=404, message="Child not found")
@@ -123,8 +152,13 @@ async def get_all_children_controller(current_user: TokenPayload):
 
 async def get_child_by_id_controller(child_id: str, current_user: TokenPayload):
     parent = await _get_parent(current_user)
-    child = await _get_child_or_404(child_id, parent.id)
-    return success_response(message="Child fetched successfully", data=public_child(child))
+    child = await _get_child_or_404(
+        child_id, parent.id, include=CHILD_DETAIL_INCLUDE
+    )
+    return success_response(
+        message="Child fetched successfully",
+        data=public_child(child, include_cases=True),
+    )
 
 
 async def create_child_controller(

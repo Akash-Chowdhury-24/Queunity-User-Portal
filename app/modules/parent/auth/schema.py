@@ -20,3 +20,7 @@ class ParentForgotPasswordModel(BaseModel):
 class ParentResetPasswordModel(BaseModel):
     token: str = Field(min_length=1)
     newPassword: str = Field(min_length=8)
+
+
+class ParentChangePasswordModel(BaseModel):
+    newPassword: str = Field(min_length=8)

@@ -323,6 +323,21 @@ def _public_grade(grade) -> dict:
     }
 
 
+def _public_student(student) -> dict:
+    return {
+        "id": student.id,
+        "publicId": student.publicId,
+        "firstName": student.firstName,
+        "lastName": student.lastName,
+        "email": student.email,
+        "gender": student.gender,
+        "photoUrl": student.photoUrl,
+        "schoolId": student.schoolId,
+        "gradeId": student.gradeId,
+        "grade": _public_grade(student.grade) if getattr(student, "grade", None) else None,
+    }
+
+
 def _public_offense(offense) -> dict:
     return {
         "id": offense.id,
@@ -417,6 +432,86 @@ async def list_grades_controller(
         message="Grades fetched successfully",
         data=paginated_data(
             [_public_grade(grade) for grade in grades],
+            total,
+            query.skip,
+            query.limit,
+        ),
+    )
+
+
+async def list_school_students_controller(
+    current_user: TokenPayload,
+    query: ListQuery,
+    school_id: str,
+):
+    await get_current_parent(current_user)
+
+    school = await prisma.school.find_unique(where={"id": school_id})
+    if not school:
+        raise APIException(status_code=404, message="School not found")
+
+    where = merge_filters(
+        {"schoolId": school_id},
+        text_search(query.search, "firstName", "lastName", "email", "publicId"),
+    )
+    students, total = await asyncio.gather(
+        prisma.student.find_many(
+            where=where,
+            include={"grade": True},
+            order={"firstName": "asc"},
+            **prisma_paging(query.skip, query.limit),
+        ),
+        prisma.student.count(where=where),
+    )
+    return success_response(
+        message="Students fetched successfully",
+        data=paginated_data(
+            [_public_student(student) for student in students],
+            total,
+            query.skip,
+            query.limit,
+        ),
+    )
+
+
+async def list_grade_students_controller(
+    current_user: TokenPayload,
+    query: ListQuery,
+    school_id: str,
+    grade_id: str,
+):
+    await get_current_parent(current_user)
+
+    school = await prisma.school.find_unique(where={"id": school_id})
+    if not school:
+        raise APIException(status_code=404, message="School not found")
+
+    grade = await prisma.grade.find_unique(where={"id": grade_id})
+    if not grade:
+        raise APIException(status_code=404, message="Grade not found")
+    if grade.schoolId != school_id:
+        raise APIException(
+            status_code=400,
+            message="Grade does not belong to the selected school",
+        )
+
+    where = merge_filters(
+        {"schoolId": school_id, "gradeId": grade_id},
+        text_search(query.search, "firstName", "lastName", "email", "publicId"),
+    )
+    students, total = await asyncio.gather(
+        prisma.student.find_many(
+            where=where,
+            include={"grade": True},
+            order={"firstName": "asc"},
+            **prisma_paging(query.skip, query.limit),
+        ),
+        prisma.student.count(where=where),
+    )
+    return success_response(
+        message="Students fetched successfully",
+        data=paginated_data(
+            [_public_student(student) for student in students],
             total,
             query.skip,
             query.limit,
