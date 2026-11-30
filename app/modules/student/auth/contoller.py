@@ -1,5 +1,5 @@
 import asyncio
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, time, timedelta, timezone
 
 from app.common.response import success_response
 from app.common.student_public_id import generate_student_public_id
@@ -67,8 +67,6 @@ async def student_register_controller(payload: StudentRegisterModel):
     first_name = payload.firstName.strip()
     last_name = payload.lastName.strip()
     email = _normalize_email(payload.email)
-    date_of_birth = payload.dateOfBirth
-
     if await prisma.student.find_first(
         where={"email": {"equals": email, "mode": "insensitive"}}
     ):
@@ -79,7 +77,8 @@ async def student_register_controller(payload: StudentRegisterModel):
             "firstName": first_name,
             "lastName": last_name,
             "email": email,
-            "dateOfBirth": date_of_birth,
+            # Prisma DateTime fields reject bare datetime.date values.
+            "dateOfBirth": datetime.combine(payload.dateOfBirth, time.min),
             "passwordHash": hash_password(payload.password),
             "publicId": generate_student_public_id(first_name, last_name, email),
         }
