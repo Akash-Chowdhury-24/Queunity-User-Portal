@@ -18,6 +18,7 @@ from app.common.s3 import delete_images
 from app.core.database import prisma
 from app.core.exceptions import APIException
 from app.modules.parent.cases.common import (
+    WITNESS_IMAGE_FOLDER,
     WITNESS_PHYSICAL_FOLDER,
     WITNESS_VEHICLE_FOLDER,
     attach_person_uploads,
@@ -71,6 +72,8 @@ async def _get_witness_for_case(case_id: str, witness_id: str):
 
 async def _witness_write_data(payload, case_id: str, **kwargs) -> dict:
     data = person_write_data(payload, case_id, **kwargs)
+    if payload.relationship != PersonRelationship.SCHOOLMATE:
+        data["studentImageUrl"] = None
     if payload.relationship == PersonRelationship.EXTERNAL_STUDENT:
         validated = await validate_location_ids(
             country_id=payload.countryId,
@@ -91,6 +94,7 @@ async def create_witness_controller(
     case_id: str,
     payload_json: str,
     current_user: TokenPayload,
+    student_image: UploadFile | None = None,
     physical_files: list[UploadFile] | None = None,
     vehicle_files: list[UploadFile] | None = None,
 ):
@@ -100,11 +104,13 @@ async def create_witness_controller(
     raw = parse_json_object(payload_json)
     raw, uploaded, physical_urls, vehicle_urls = await attach_person_uploads(
         raw,
+        student_image=student_image,
         physical_files=physical_files,
         vehicle_files=vehicle_files,
+        student_folder=WITNESS_IMAGE_FOLDER,
         physical_folder=WITNESS_PHYSICAL_FOLDER,
         vehicle_folder=WITNESS_VEHICLE_FOLDER,
-        allow_student_image=False,
+        allow_student_image=True,
     )
 
     try:
@@ -197,6 +203,7 @@ async def update_witness_controller(
     witness_id: str,
     payload_json: str,
     current_user: TokenPayload,
+    student_image: UploadFile | None = None,
     physical_files: list[UploadFile] | None = None,
     vehicle_files: list[UploadFile] | None = None,
     existing_physical_file_urls: str | None = None,
@@ -209,11 +216,13 @@ async def update_witness_controller(
     raw = parse_json_object(payload_json)
     raw, uploaded, physical_urls, vehicle_urls = await attach_person_uploads(
         raw,
+        student_image=student_image,
         physical_files=physical_files,
         vehicle_files=vehicle_files,
+        student_folder=WITNESS_IMAGE_FOLDER,
         physical_folder=WITNESS_PHYSICAL_FOLDER,
         vehicle_folder=WITNESS_VEHICLE_FOLDER,
-        allow_student_image=False,
+        allow_student_image=True,
     )
 
     try:

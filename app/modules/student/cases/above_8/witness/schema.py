@@ -26,6 +26,7 @@ from app.modules.location.schema import CityResponse, CountryResponse, StateResp
 WITNESS_SCHOOLMATE_FIELDS = (
     "grade",
     "studentName",
+    "studentImageUrl",
     "witnessCoverage",
     "witnessReliability",
     "witnessStatement",
@@ -69,6 +70,7 @@ class WitnessBase(EmptyStrToNoneMixin):
     relationship: PersonRelationship | None = None
     grade: str | None = None
     studentName: str | None = None
+    studentImageUrl: str | None = None
     witnessCoverage: WitnessCoverage | None = None
     witnessReliability: WitnessReliability | None = None
     witnessStatement: str | None = None
@@ -140,6 +142,7 @@ class WitnessBase(EmptyStrToNoneMixin):
                 self,
                 (
                     "studentName",
+                    "studentImageUrl",
                     "witnessCoverage",
                     "witnessReliability",
                     "witnessStatement",
@@ -165,6 +168,7 @@ class WitnessBase(EmptyStrToNoneMixin):
                 (
                     "grade",
                     "studentName",
+                    "studentImageUrl",
                     "witnessCoverage",
                     "witnessReliability",
                     "witnessStatement",
@@ -197,6 +201,7 @@ class WitnessOut(BaseModel):
     relationship: PersonRelationship | None = None
     grade: str | None = None
     studentName: str | None = None
+    studentImageUrl: str | None = None
     witnessCoverage: WitnessCoverage | None = None
     witnessReliability: WitnessReliability | None = None
     witnessStatement: str | None = None

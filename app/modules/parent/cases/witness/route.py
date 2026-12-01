@@ -6,7 +6,7 @@ from starlette.status import HTTP_200_OK, HTTP_201_CREATED
 from app.common.general_schema import TokenPayload
 from app.common.get_current_user import get_current_user
 from app.common.pagination import ListQuery, list_query
-from app.modules.parent.cases.common import OptionalUploadFiles
+from app.modules.parent.cases.common import OptionalUploadFile, OptionalUploadFiles
 from app.modules.parent.cases.witness.controller import (
     create_witness_controller,
     delete_witness_controller,
@@ -24,6 +24,10 @@ async def create_witness(
     case_id: str,
     current_user: CurrentUser,
     payload: Annotated[str, Form()],
+    studentImage: Annotated[
+        OptionalUploadFile,
+        File(description="Optional schoolmate photo. Stored as studentImageUrl."),
+    ] = None,
     physicalFiles: Annotated[
         OptionalUploadFiles,
         File(description="Physical appearance photos. Stored URLs are returned on physicalDetails.files."),
@@ -37,6 +41,7 @@ async def create_witness(
         case_id,
         payload,
         current_user,
+        student_image=studentImage,
         physical_files=physicalFiles,
         vehicle_files=vehicleFiles,
     )
@@ -62,6 +67,10 @@ async def update_witness(
     witness_id: str,
     current_user: CurrentUser,
     payload: Annotated[str, Form()],
+    studentImage: Annotated[
+        OptionalUploadFile,
+        File(description="Optional schoolmate photo. Stored as studentImageUrl."),
+    ] = None,
     physicalFiles: Annotated[
         OptionalUploadFiles,
         File(description="Physical appearance photos. Stored URLs are returned on physicalDetails.files."),
@@ -84,6 +93,7 @@ async def update_witness(
         witness_id,
         payload,
         current_user,
+        student_image=studentImage,
         physical_files=physicalFiles,
         vehicle_files=vehicleFiles,
         existing_physical_file_urls=existingPhysicalFileUrls,
