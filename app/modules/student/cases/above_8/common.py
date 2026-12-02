@@ -53,6 +53,7 @@ POLICE_REPORT_FOLDER = "case_police_reports"
 SUSPECT_IMAGE_FOLDER = "suspect_images"
 SUSPECT_PHYSICAL_FOLDER = "suspect_physical"
 SUSPECT_VEHICLE_FOLDER = "suspect_vehicle"
+WITNESS_IMAGE_FOLDER = "witness_images"
 WITNESS_PHYSICAL_FOLDER = "witness_physical"
 WITNESS_VEHICLE_FOLDER = "witness_vehicle"
 EVIDENCE_FOLDER = "case_evidence"
@@ -334,8 +335,11 @@ async def ensure_stage1_references(
     offense_sub_category_id: str,
     victim: Any,
     grade_id: str | None = None,
-) -> None:
-    if school_id and not is_others(school_id):
+) -> str | None:
+    if is_others(school_id):
+        school_id = None
+
+    if school_id:
         school = await prisma.school.find_unique(where={"id": school_id})
         if not school:
             raise APIException(status_code=404, message="School not found")
@@ -356,16 +360,10 @@ async def ensure_stage1_references(
             message="Offense sub category does not belong to the selected offense",
         )
 
-    if school_id and not is_others(school_id) and victim.schoolId != school_id:
-        raise APIException(
-            status_code=400,
-            message="You do not belong to the selected school",
-        )
-
     if not grade_id:
-        return
+        return school_id
 
-    if not school_id or is_others(school_id):
+    if not school_id:
         raise APIException(
             status_code=400,
             message="gradeId is only allowed when a school is selected",
@@ -379,6 +377,7 @@ async def ensure_stage1_references(
             status_code=400,
             message="Grade does not belong to the selected school",
         )
+    return school_id
 
 
 async def ensure_charity_exists(charity_id: str | None) -> None:

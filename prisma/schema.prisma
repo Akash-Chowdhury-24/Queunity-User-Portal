@@ -490,6 +490,7 @@ model Witness {
 
   grade                String?
   studentName          String?
+  studentImageUrl      String?
   witnessCoverage      WitnessCoverage?
   witnessReliability   WitnessReliability?
   witnessStatement     String?

@@ -1,12 +1,14 @@
 import asyncio
 from datetime import datetime, timedelta, timezone
 
+from app.common.general_schema import TokenPayload
 from app.common.response import success_response
 from app.core.config import settings
 from app.core.database import prisma
 from app.core.exceptions import APIException
 from app.core.security import create_access_token, hash_password, verify_password
 from app.modules.parent.auth.schema import (
+    ParentChangePasswordModel,
     ParentForgotPasswordModel,
     ParentLoginModel,
     ParentRegisterModel,
@@ -136,3 +138,24 @@ async def parent_reset_password_controller(payload: ParentResetPasswordModel):
     )
 
     return success_response(message="Password reset successful. You can now log in.")
+
+
+async def parent_change_password_controller(
+    payload: ParentChangePasswordModel, current_user: TokenPayload
+):
+    if current_user.role != "parent":
+        raise APIException(status_code=403, message="Only parents can change password here")
+
+    parent = await prisma.parent.find_unique(where={"id": current_user.id})
+    if not parent:
+        raise APIException(status_code=404, message="Parent not found")
+
+    await prisma.parent.update(
+        where={"id": parent.id},
+        data={
+            "passwordHash": hash_password(payload.newPassword),
+            "resetPasswordTokenHash": None,
+            "resetPasswordTokenExpiresAt": None,
+        },
+    )
+    return success_response(message="Password changed successfully")

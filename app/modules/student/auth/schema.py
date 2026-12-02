@@ -21,3 +21,7 @@ class StudentForgotPasswordModel(BaseModel):
 class StudentResetPasswordModel(BaseModel):
     token: str = Field(min_length=1)
     newPassword: str = Field(min_length=8)
+
+
+class StudentChangePasswordModel(BaseModel):
+    newPassword: str = Field(min_length=8)
