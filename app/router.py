@@ -2,6 +2,7 @@ from app.modules.location.route import locationRouter
 from app.modules.parent.auth.routes import parentAuthRouter
 from app.modules.parent.cases.case.route import parentCaseLookupsRouter, parentCasesRouter
 from app.modules.parent.cases.evidence.route import parentEvidenceRouter
+from app.modules.parent.cases.resolution.route import parentResolutionsRouter
 from app.modules.parent.cases.suspect.route import parentSuspectsRouter
 from app.modules.parent.cases.witness.route import parentWitnessesRouter
 from app.modules.parent.child.route import parentChildrenRouter, parentSchoolLookupRouter
@@ -28,6 +29,7 @@ mainRouter.include_router( parentCasesRouter, prefix="/parent/cases" , tags=["Pa
 mainRouter.include_router( parentSuspectsRouter, prefix="/parent/cases/{case_id}/suspects" , tags=["Parent Case Suspects"])
 mainRouter.include_router( parentWitnessesRouter, prefix="/parent/cases/{case_id}/witnesses" , tags=["Parent Case Witnesses"])
 mainRouter.include_router( parentEvidenceRouter, prefix="/parent/cases/{case_id}/evidence" , tags=["Parent Case Evidence"])
+mainRouter.include_router( parentResolutionsRouter, prefix="/parent/resolutions" , tags=["Parent Resolutions"])
 mainRouter.include_router( parentSchoolLookupRouter, prefix="/parent/schools" , tags=["Parent Children"])
 mainRouter.include_router( parentChildrenRouter, prefix="/parent/children" , tags=["Parent Children"])
 mainRouter.include_router( studentCaseLookupsRouter, prefix="/student" , tags=["Student Case Lookups (Above 8)"])
