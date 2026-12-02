@@ -16,6 +16,7 @@ from app.modules.parent.child.schema import ChildCreateModel, ChildUpdateModel
 from app.modules.parent.child.utils import (
     generate_password,
     public_child,
+    public_children_with_case_counts,
     public_school,
     send_child_created_notifications,
     send_school_enrollment_email,
@@ -146,7 +147,7 @@ async def get_all_children_controller(current_user: TokenPayload):
     )
     return success_response(
         message="Children fetched successfully",
-        data=[public_child(child) for child in children],
+        data=await public_children_with_case_counts(children),
     )
 
 

@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 
 from app.common.location import serialize_location_relation
 from app.core.config import settings
+from app.core.database import prisma
 from app.core.email import send_email
 
 logger = logging.getLogger("app")
@@ -70,7 +71,13 @@ def public_school(school: Any, *, include_grades: bool = False) -> dict | None:
     return data
 
 
-def public_child(student: Any, *, include_cases: bool = False) -> dict:
+def public_child(
+    student: Any,
+    *,
+    include_cases: bool = False,
+    resolved_cases: int | None = None,
+    active_cases: int | None = None,
+) -> dict:
     data = student.model_dump(
         exclude=SENSITIVE_STUDENT_FIELDS
         | {"school", "grade", "parent", "victimCases", *LOCATION_RELATION_KEYS}
@@ -87,7 +94,47 @@ def public_child(student: Any, *, include_cases: bool = False) -> dict:
         data["cases"] = [
             case.model_dump() for case in (getattr(student, "victimCases", None) or [])
         ]
+    if resolved_cases is not None:
+        data["resolvedCases"] = resolved_cases
+    if active_cases is not None:
+        data["activeCases"] = active_cases
     return data
+
+
+async def case_counts_by_victim_ids(
+    victim_ids: list[str],
+) -> dict[str, dict[str, int]]:
+    """Return {victimId: {resolvedCases, activeCases}} for the given students."""
+    counts = {
+        victim_id: {"resolvedCases": 0, "activeCases": 0} for victim_id in victim_ids
+    }
+    if not victim_ids:
+        return counts
+
+    cases = await prisma.case.find_many(
+        where={"victimId": {"in": victim_ids}},
+    )
+    for case in cases:
+        victim_id = case.victimId
+        if not victim_id or victim_id not in counts:
+            continue
+        if case.status == "RESOLVED":
+            counts[victim_id]["resolvedCases"] += 1
+        elif case.status == "PENDING" or case.status is None:
+            counts[victim_id]["activeCases"] += 1
+    return counts
+
+
+async def public_children_with_case_counts(students: list[Any]) -> list[dict]:
+    counts = await case_counts_by_victim_ids([student.id for student in students])
+    return [
+        public_child(
+            student,
+            resolved_cases=counts[student.id]["resolvedCases"],
+            active_cases=counts[student.id]["activeCases"],
+        )
+        for student in students
+    ]
 
 
 def _full_name(person: Any) -> str:

@@ -6,7 +6,7 @@ from app.common.response import success_response
 from app.core.database import prisma
 from app.core.exceptions import APIException
 from app.modules.parent.cases.common import parent_cases_filter
-from app.modules.parent.child.utils import public_child
+from app.modules.parent.child.utils import public_children_with_case_counts
 from app.modules.parent.dashboard.schema import ParentDashboardOut
 
 PARENT_ROLE = "parent"
@@ -56,7 +56,7 @@ async def get_parent_dashboard_controller(current_user: TokenPayload):
         totalCases=total_cases,
         resolvedCases=resolved_cases,
         activeCases=active_cases,
-        latestStudents=[public_child(student) for student in students],
+        latestStudents=await public_children_with_case_counts(students),
     )
     return success_response(
         message="Dashboard fetched successfully",
