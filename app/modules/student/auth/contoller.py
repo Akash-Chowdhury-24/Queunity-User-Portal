@@ -164,3 +164,17 @@ async def student_change_password_controller(
         },
     )
     return success_response(message="Password changed successfully")
+
+
+async def student_get_profile_controller(current_user: TokenPayload):
+    if current_user.role != "student":
+        raise APIException(status_code=403, message="Only students can access this profile")
+
+    student = await prisma.student.find_unique(where={"id": current_user.id})
+    if not student:
+        raise APIException(status_code=404, message="Student not found")
+
+    return success_response(
+        data=student.model_dump(exclude=SENSITIVE_STUDENT_FIELDS),
+        message="Student profile fetched successfully",
+    )

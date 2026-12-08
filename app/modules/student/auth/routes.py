@@ -7,6 +7,7 @@ from app.common.get_current_user import get_current_user
 from app.modules.student.auth.contoller import (
     student_change_password_controller,
     student_forgot_password_controller,
+    student_get_profile_controller,
     student_login_controller,
     student_register_controller,
     student_reset_password_controller,
@@ -48,3 +49,8 @@ async def student_change_password(
     payload: StudentChangePasswordModel, current_user: CurrentUser
 ):
     return await student_change_password_controller(payload, current_user)
+
+
+@studentAuthRouter.get("/profile")
+async def student_get_profile(current_user: CurrentUser):
+    return await student_get_profile_controller(current_user)
