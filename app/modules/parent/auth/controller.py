@@ -159,3 +159,17 @@ async def parent_change_password_controller(
         },
     )
     return success_response(message="Password changed successfully")
+
+
+async def parent_get_profile_controller(current_user: TokenPayload):
+    if current_user.role != "parent":
+        raise APIException(status_code=403, message="Only parents can access this profile")
+
+    parent = await prisma.parent.find_unique(where={"id": current_user.id})
+    if not parent:
+        raise APIException(status_code=404, message="Parent not found")
+
+    return success_response(
+        data=parent.model_dump(exclude=SENSITIVE_PARENT_FIELDS),
+        message="Parent profile fetched successfully",
+    )
